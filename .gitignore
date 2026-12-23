@@ -1,0 +1,28 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Runtime caches & generated data
+tts_cache/
+data/
+*.log
+
+# YOLO model weights (auto-downloaded by Ultralytics)
+*.pt
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

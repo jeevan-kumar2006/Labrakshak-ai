@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="kn" data-alert-level="0">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ಲ್ಯಾಬ್‌ರಕ್ಷಕ್ ಎಐ — ಪ್ರಯೋಗಾಲಯ ಸುರಕ್ಷತಾ ಕೇಂದ್ರ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-alert-level="0">
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ================================================================
+         ZONE 1: TOP STATUS STRIP (100% KANNADA)
+         ================================================================ -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">ಲ್ಯಾಬ್‌ರಕ್ಷಕ್ ಎಐ</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="safety-pill" id="top-safety-pill" role="status" aria-live="polite">
+          <span class="status-dot ok" id="top-safety-dot"></span>
+          <span id="top-safety-text">ಸುರಕ್ಷಿತವಾಗಿದೆ</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-chip" id="pill-students" title="ಕ್ಯಾಮೆರಾದಲ್ಲಿ ಕಾಣಿಸುತ್ತಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳು">
+          <span class="status-dot ok" id="dot-students"></span>
+          <span>ವಿದ್ಯಾರ್ಥಿಗಳು:</span>
+          <strong class="num" id="text-students">0</strong>
+        </div>
+
+        <div class="status-chip" id="pill-cam" title="ಕ್ಯಾಮೆರಾ ಸಂಪರ್ಕ ಸ್ಥಿತಿ">
+          <span class="status-dot" id="dot-cam"></span>
+          <span id="text-cam">ಕ್ಯಾಮೆರಾ ಆಫ್</span>
+        </div>
+
+        <div class="status-chip" id="pill-pi" title="ರಾಸ್ಪ್ಬೆರಿ ಪೈ ಸೆನ್ಸಾರ್ ಬೋರ್ಡ್ ಸ್ಥಿತಿ">
+          <span class="status-dot" id="dot-pi"></span>
+          <span id="text-pi">ಪೈ ಆಫ್‌ಲೈನ್</span>
+        </div>
+
+        <button type="button" class="incidents-open-btn" id="btn-open-incidents" title="ಘಟನೆಗಳ ಇತಿಹಾಸ ಮತ್ತು ವರದಿ">
+          <span>ಘಟನೆಗಳ ಇತಿಹಾಸ</span>
+          <strong class="num" id="incidents-badge-count">0</strong>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         ZONE 2 & 3: MAIN VIEW (CAMERA LEFT | SENSORS + CONTROLS + VOICE RIGHT)
+         ================================================================ -->
+    <main class="main-grid">
+      <!-- LEFT: SMOOTH LIVE CAMERA FEED -->
+      <section class="camera-panel" aria-label="ಲೈವ್ ಕ್ಯಾಮೆರಾ ದೃಶ್ಯ">
+        <div class="camera-wrap">
+          <div class="camera-badge" id="camera-badge">
+            <span class="status-dot" id="dot-stream"></span>
+            <span id="text-stream-tag">ಕ್ಯಾಮೆರಾ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</span>
+          </div>
+
+          <img
+            id="video-feed"
+            class="video-feed"
+            alt="ಲ್ಯಾಬ್‌ರಕ್ಷಕ್ ಎಐ ಲೈವ್ ಕ್ಯಾಮೆರಾ"
+          />
+
+          <div class="camera-offline hidden" id="video-offline-veil">
+            <div class="offline-box">
+              <div class="offline-title">ಕ್ಯಾಮೆರಾ ಸಂಪರ್ಕ ಲಭ್ಯವಿಲ್ಲ</div>
+              <div class="offline-desc" id="offline-stream-url">ಲೈವ್ ಕ್ಯಾಮೆರಾಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</div>
+              <button type="button" class="btn-outline" id="btn-retry-stream">
+                ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Camera Overlay: Live Kannada Status + Simple Source Switcher -->
+          <div class="camera-footer">
+            <div class="camera-status-text" id="hud-status-kn">
+              ಪ್ರಯೋಗಾಲಯ ಸುರಕ್ಷಿತವಾಗಿದೆ
+            </div>
+
+            <div class="source-bar" role="group" aria-label="ಕ್ಯಾಮೆರಾ ಆಯ್ಕೆ">
+              <button type="button" class="source-btn active" id="src-webcam" title="ಲ್ಯಾಪ್‌ಟಾಪ್ ಕ್ಯಾಮೆರಾ">
+                ಲ್ಯಾಪ್‌ಟಾಪ್
+              </button>
+              <button type="button" class="source-btn" id="src-backup" title="ಬ್ಯಾಕಪ್ ವಿಡಿಯೋ">
+                ವಿಡಿಯೋ
+              </button>
+              <div class="ip-anchor">
+                <button type="button" class="source-btn" id="src-ip-toggle" aria-expanded="false" title="ಫೋನ್ 5G ಕ್ಯಾಮೆರಾ">
+                  ಫೋನ್ 5G
+                </button>
+                <form class="ip-popover hidden" id="ip-popover-form">
+                  <label class="ip-label" for="ip-source-input">ಫೋನ್ 5G ಕ್ಯಾಮೆರಾ ವಿಳಾಸ</label>
+                  <div class="ip-row">
+                    <input
+                      type="text"
+                      id="ip-source-input"
+                      class="ip-input num"
+                      value="http://10.179.75.120:8080/video"
+                      placeholder="http://10.x.x.x:8080/video"
+                      autocomplete="off"
+                    />
+                    <button type="submit" class="ip-submit">ಸಂಪರ್ಕಿಸಿ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 4 SENSOR CARDS + QUICK CONTROLS + KANNADA VOICE PANEL -->
+      <aside class="side-column">
+        <!-- 4 BIG CLEAN SENSOR CARDS -->
+        <section class="sensor-grid" aria-label="ಲೈವ್ ಸೆನ್ಸಾರ್ ಮಾಹಿತಿ">
+          <div class="sensor-card" id="card-temp">
+            <div class="sensor-head">
+              <span class="sensor-label">ತಾಪಮಾನ</span>
+              <span class="status-dot" id="dot-temp"></span>
+            </div>
+            <div class="sensor-value num" id="val-temp">-- °C</div>
+            <div class="sensor-sub" id="sub-temp">ಸಾಮಾನ್ಯ</div>
+          </div>
+
+          <div class="sensor-card" id="card-hum">
+            <div class="sensor-head">
+              <span class="sensor-label">ತೇವಾಂಶ</span>
+              <span class="status-dot" id="dot-hum"></span>
+            </div>
+            <div class="sensor-value num" id="val-hum">-- %</div>
+            <div class="sensor-sub" id="sub-hum">ಸಾಮಾನ್ಯ</div>
+          </div>
+
+          <div class="sensor-card" id="card-gas">
+            <div class="sensor-head">
+              <span class="sensor-label">ಅನಿಲ / ಹೊಗೆ</span>
+              <span class="status-dot ok" id="dot-gas"></span>
+            </div>
+            <div class="sensor-value" id="val-gas">ಸುರಕ್ಷಿತ</div>
+            <div class="sensor-sub">ಮಟ್ಟ: <span class="num" id="sub-gas">--</span></div>
+          </div>
+
+          <div class="sensor-card" id="card-pir">
+            <div class="sensor-head">
+              <span class="sensor-label">ಚಲನೆ</span>
+              <span class="status-dot" id="dot-pir"></span>
+            </div>
+            <div class="sensor-value" id="val-pir">ಶಾಂತವಾಗಿದೆ</div>
+            <div class="sensor-sub" id="sub-pir">ಸೆನ್ಸಾರ್ ಸಿದ್ಧ</div>
+          </div>
+        </section>
+
+        <!-- SIMPLE QUICK CONTROLS -->
+        <section class="controls-panel" aria-label="ತ್ವರಿತ ನಿಯಂತ್ರಣಗಳು">
+          <div class="panel-title-row">
+            <span class="panel-title">ತ್ವರಿತ ನಿಯಂತ್ರಣಗಳು</span>
+            <span class="panel-note" id="control-feedback">ಸಿದ್ಧವಾಗಿದೆ</span>
+          </div>
+          <div class="controls-grid">
+            <button type="button" class="ctrl-btn" id="btn-mode-suspicious" aria-pressed="false">
+              <span class="status-dot" id="dot-mode-suspicious"></span>
+              <span class="ctrl-text">
+                <strong>ಅನುಮಾನಾಸ್ಪದ ಮೋಡ್</strong>
+                <small id="sub-suspicious">ಆಫ್ ಆಗಿದೆ</small>
+              </span>
+            </button>
+
+            <button type="button" class="ctrl-btn ctrl-danger" id="btn-all-off">
+              <span class="status-dot warn"></span>
+              <span class="ctrl-text">
+                <strong>ಅಲಾರ್ಮ್ ನಿಲ್ಲಿಸಿ</strong>
+                <small>ಎಲ್ಲಾ ಆಫ್ ಮಾಡಿ</small>
+              </span>
+            </button>
+
+            <button type="button" class="ctrl-btn" id="btn-relay" aria-pressed="false">
+              <span class="status-dot" id="dot-relay"></span>
+              <span class="ctrl-text">
+                <strong>ರಿಲೇ (ಫ್ಯಾನ್)</strong>
+                <small id="sub-relay">ಆಫ್ ಆಗಿದೆ</small>
+              </span>
+            </button>
+
+            <button type="button" class="ctrl-btn" id="btn-buzzer" aria-pressed="false">
+              <span class="status-dot" id="dot-buzzer"></span>
+              <span class="ctrl-text">
+                <strong>ಬಜರ್</strong>
+                <small id="sub-buzzer">ಆಫ್ ಆಗಿದೆ</small>
+              </span>
+            </button>
+
+            <button type="button" class="ctrl-btn ctrl-wide" id="btn-auto-cutoff" aria-pressed="false">
+              <span class="status-dot" id="dot-auto-cutoff"></span>
+              <span class="ctrl-text">
+                <strong>ಸ್ವಯಂ ಸುರಕ್ಷತಾ ಕಟ್‌ಆಫ್ (ಅನಿಲ &gt; 5 ಸೆ.)</strong>
+                <small id="sub-auto-cutoff">ಆಫ್ ಆಗಿದೆ — ಅನಿಲ 5 ಸೆ. ಮುಂದುವರಿದರೆ ರಿಲೇ ಕಟ್‌ಆಫ್</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ZONE 3: CLEAN KANNADA VOICE ASSISTANT PANEL -->
+        <section class="voice-panel" aria-label="ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ">
+          <div class="panel-title-row">
+            <span class="panel-title">ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ</span>
+            <span class="voice-badge ok" id="voice-status-badge">ಸಿದ್ಧವಾಗಿದೆ</span>
+          </div>
+
+          <!-- Start / Big Friendly Mic / Exit Row -->
+          <div class="voice-actions">
+            <button type="button" class="v-btn v-start" id="btn-kn-start" title="ಸಹಾಯಕವನ್ನು ಪ್ರಾರಂಭಿಸಿ">
+              ಪ್ರಾರಂಭಿಸಿ
+            </button>
+            <button type="button" class="v-btn v-mic" id="btn-kn-listen" title="ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ">
+              <span class="mic-pulse" id="mic-pulse"></span>
+              <span id="mic-btn-text">ಮಾತನಾಡಿ</span>
+            </button>
+            <button type="button" class="v-btn v-exit" id="btn-kn-exit" title="ಸಹಾಯಕವನ್ನು ಮುಗಿಸಿ">
+              ಅಂತ್ಯ
+            </button>
+          </div>
+
+          <!-- Live Mic Volume Meter -->
+          <div class="mic-meter-wrap" aria-label="ಮೈಕ್ ಶಬ್ದ ಮಟ್ಟ">
+            <div class="mic-meter-track">
+              <div class="mic-meter-fill" id="mic-level-fill"></div>
+            </div>
+            <span class="mic-state-text" id="mic-state-text">ಮಾತನಾಡಲು ಬಟನ್ ಒತ್ತಿ</span>
+          </div>
+
+          <!-- Quick One-Tap Kannada Question Chips -->
+          <div class="quick-chips">
+            <button type="button" class="q-chip" data-query="ತಾಪಮಾನ ತಿಳಿಸಿ">ತಾಪಮಾನ ತಿಳಿಸಿ</button>
+            <button type="button" class="q-chip" data-query="ಫ್ಯಾನ್ ಆನ್ ಮಾಡಬಹುದೇ?">ಫ್ಯಾನ್ ಆನ್ ಮಾಡಬಹುದೇ?</button>
+            <button type="button" class="q-chip" data-query="ಲ್ಯಾಬ್ ಸುರಕ್ಷಿತವೇ?">ಲ್ಯಾಬ್ ಸುರಕ್ಷಿತವೇ?</button>
+            <button type="button" class="q-chip" data-query="ಅಲರ್ಟ್ ಆಫ್ ಮಾಡಿ">ಅಲರ್ಟ್ ಆಫ್ ಮಾಡಿ</button>
+          </div>
+
+          <!-- Clean Kannada Chat Bubbles -->
+          <div class="chat-feed" id="voice-transcript" aria-live="polite">
+            <div class="chat-bubble assistant">
+              ನಮಸ್ಕಾರ! ನಾನು ಲ್ಯಾಬ್‌ರಕ್ಷಕ್ ಎಐ ಸಹಾಯಕ. ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಪ್ರಶ್ನೆಗಳನ್ನು ಒತ್ತಿ.
+            </div>
+          </div>
+
+          <!-- Simple Kannada Text Input -->
+          <form class="chat-form" id="voice-form">
+            <input
+              type="text"
+              id="voice-input"
+              class="chat-input"
+              placeholder="ಕನ್ನಡದಲ್ಲಿ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ…"
+              autocomplete="off"
+            />
+            <button type="submit" class="chat-send">ಕಳುಹಿಸಿ</button>
+          </form>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================================================================
+       INCIDENT TIMELINE BLACK BOX DRAWER (ಘಟನೆಗಳ ಇತಿಹಾಸ)
+       ================================================================ -->
+  <div class="incident-backdrop hidden" id="incident-backdrop" role="dialog" aria-modal="true" aria-label="ಘಟನೆಗಳ ಇತಿಹಾಸ">
+    <section class="incident-drawer">
+      <div class="incident-head">
+        <div>
+          <h2 class="incident-title">ಘಟನೆಗಳ ಇತಿಹಾಸ</h2>
+          <p class="incident-sub">ಸ್ವಯಂ ದಾಖಲಾದ ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಚಿತ್ರಗಳು</p>
+        </div>
+        <div class="incident-actions">
+          <button type="button" class="inc-btn inc-download" id="btn-export-incidents">
+            ಇಂದಿನ ವರದಿ ಡೌನ್‌ಲೋಡ್
+          </button>
+          <button type="button" class="inc-btn inc-clear" id="btn-clear-incidents">
+            ಅಳಿಸಿ
+          </button>
+          <button type="button" class="inc-btn" id="btn-close-incidents">
+            ಮುಚ್ಚಿ
+          </button>
+        </div>
+      </div>
+
+      <div class="incident-list" id="incident-list">
+        <div class="incident-empty">ಇನ್ನೂ ಯಾವುದೇ ಘಟನೆಗಳು ದಾಖಲಾಗಿಲ್ಲ.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Subtle Kannada Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="useKannadaVoice.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
